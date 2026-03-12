@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aaron ArjuneLall — Electrical Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --border: #1e2d40;
+      --accent: #00d4ff;
+      --accent2: #0077ff;
+      --text: #e8f0fe;
+      --muted: #6b7f99;
+      --success: #00e5a0;
+      --error: #ff4d6d;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    /* animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.4;
+      z-index: 0;
+    }
+
+    /* glow blobs */
+    .blob1, .blob2 {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .blob1 {
+      width: 400px; height: 400px;
+      background: var(--accent2);
+      top: -100px; left: -100px;
+      animation: drift1 12s ease-in-out infinite alternate;
+    }
+    .blob2 {
+      width: 350px; height: 350px;
+      background: var(--accent);
+      bottom: -80px; right: -80px;
+      animation: drift2 15s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { to { transform: translate(60px, 80px); } }
+    @keyframes drift2 { to { transform: translate(-60px, -60px); } }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      padding: 48px 40px 40px;
+      box-shadow: 0 0 0 1px rgba(0,212,255,0.05), 0 40px 80px rgba(0,0,0,0.5);
+      animation: fadeUp 0.7s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* top accent bar */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 40px; right: 40px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+      border-radius: 0 0 2px 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 99px;
+      padding: 5px 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .name {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .title {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-bottom: 28px;
+      letter-spacing: 0.02em;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 28px 0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .info-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .info-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .info-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .info-item.full { grid-column: 1 / -1; }
+
+    .cta-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .cta-text strong { color: var(--text); }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input[type="email"] {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    input[type="email"]::placeholder { color: var(--muted); }
+    input[type="email"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border: none;
+      border-radius: 10px;
+      padding: 14px 20px;
+      color: #000;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-text { display: block; }
+
+    .status {
+      font-size: 13px;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .status.success {
+      display: block;
+      background: rgba(0,229,160,0.1);
+      border: 1px solid rgba(0,229,160,0.3);
+      color: var(--success);
+    }
+    .status.error {
+      display: block;
+      background: rgba(255,77,109,0.1);
+      border: 1px solid rgba(255,77,109,0.3);
+      color: var(--error);
+    }
+
+    .skills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 20px;
+    }
+    .skill-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 9px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 24px;
+      opacity: 0.7;
+    }
+
+    /* Success state overlay */
+    .success-overlay {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+      animation: fadeUp 0.5s ease both;
+    }
+    .success-overlay.show { display: block; }
+    .check-icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: rgba(0,229,160,0.1);
+      border: 2px solid var(--success);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+    .success-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 18px;
+      color: var(--success);
+      margin-bottom: 8px;
+    }
+    .success-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="blob1"></div>
+  <div class="blob2"></div>
+
+  <div class="card">
+    <div class="badge">Available for Internships · 2026</div>
+
+    <div class="name">Aaron ArjuneLall</div>
+    <div class="title">Electrical Engineering Student · CUNY City College</div>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-label">Phone</div>
+        <div class="info-value">914-841-6719</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Location</div>
+        <div class="info-value">Yonkers, NY</div>
+      </div>
+      <div class="info-item full">
+        <div class="info-label">Email</div>
+        <div class="info-value">aaron.arjunelall@gmail.com</div>
+      </div>
+      <div class="info-item full">
+        <div class="info-label">Recognition</div>
+        <div class="info-value">NSF Scholar · NEXTGEN Engineering 2+2 · Phi Theta Kappa</div>
+      </div>
+    </div>
+
+    <div class="skills-row">
+      <span class="skill-tag">AutoCAD</span>
+      <span class="skill-tag">MATLAB</span>
+      <span class="skill-tag">Circuit Analysis</span>
+      <span class="skill-tag">Electromagnetics</span>
+      <span class="skill-tag">Soldering</span>
+      <span class="skill-tag">Electrical Testing</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- FORM STATE -->
+    <div id="form-state">
+      <p class="cta-text">Enter your email and I'll send you my <strong>resume + contact info</strong> right now.</p>
+      <div class="form-group">
+        <input type="email" id="email-input" placeholder="your@email.com" autocomplete="email"/>
+        <button id="send-btn" onclick="sendResume()">
+          <span class="btn-text">Send Me His Resume →</span>
+        </button>
+        <div class="status" id="status-msg"></div>
+      </div>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div class="success-overlay" id="success-state">
+      <div class="check-icon">✓</div>
+      <div class="success-title">Check your inbox!</div>
+      <p class="success-sub">Aaron's resume and contact details are on their way to you. It was great meeting you — let's stay in touch.</p>
+    </div>
+
+    <p class="footer-note">CUNY City College · Class of 2027</p>
+  </div>
+
+  <script>
+    // ─── CONFIGURE THESE THREE VALUES ───────────────────────────────────────
+    const EMAILJS_PUBLIC_KEY  = "AaaadSORLynkDWStr";       // from EmailJS dashboard
+    const EMAILJS_SERVICE_ID  = "service_yvhujgq";       // e.g. "service_abc123"
+    const EMAILJS_TEMPLATE_ID = "template_gme439p";      // e.g. "template_xyz789"
+    // ────────────────────────────────────────────────────────────────────────
+
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+    async function sendResume() {
+      const emailInput = document.getElementById('email-input');
+      const btn        = document.getElementById('send-btn');
+      const status     = document.getElementById('status-msg');
+      const email      = emailInput.value.trim();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = 'Please enter a valid email address.';
+        status.className = 'status error';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.querySelector('.btn-text').textContent = 'Sending…';
+      status.className = 'status';
+
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: email,
+          from_name: "Aaron ArjuneLall",
+        });
+
+        // Show success overlay
+        document.getElementById('form-state').style.display = 'none';
+        document.getElementById('success-state').classList.add('show');
+
+      } catch (err) {
+        status.textContent = 'Something went wrong. Try again or contact aaron.arjunelall@gmail.com';
+        status.className = 'status error';
+        btn.disabled = false;
+        btn.querySelector('.btn-text').textContent = 'Send Me His Resume →';
+      }
+    }
+
+    document.getElementById('email-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendResume();
+    });
+  </script>
+</body>
+</html>
